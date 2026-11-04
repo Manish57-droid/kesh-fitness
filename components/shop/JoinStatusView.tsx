@@ -5,6 +5,7 @@ import { ArrowLeft, Banknote, Clock, PartyPopper, Printer, XCircle } from "lucid
 import PaymentPanel from "./PaymentPanel";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { addMonths, formatDay, formatIST, rupeesInWords } from "@/lib/format";
 import { payment, rupees } from "@/lib/site";
 import type { GymDetails, PlanContent } from "@/lib/content";
@@ -38,6 +39,8 @@ export default function JoinStatusView({ token, gym, plans }: Props) {
   useEffect(() => {
     load();
   }, [load, attempt]);
+
+  useDocumentTitle(req ? `${req.receipt_no} ${req.name} – ${gym.name} Membership Receipt` : null);
 
   // Keep checking until the admin confirms the payment.
   useEffect(() => {

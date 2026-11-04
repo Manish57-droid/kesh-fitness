@@ -5,6 +5,7 @@ import { ArrowLeft, Banknote, CheckCircle2, Clock, Printer, Share2, XCircle } fr
 import PaymentPanel from "./PaymentPanel";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { formatDay, formatIST, rupeesInWords } from "@/lib/format";
 import { payment, rupees } from "@/lib/site";
 import type { GymDetails } from "@/lib/content";
@@ -36,6 +37,9 @@ export default function ReceiptView({ token, gym }: { token: string; gym: GymDet
   useEffect(() => {
     load();
   }, [load, attempt]);
+
+  // Saved PDFs get this name, e.g. "KF261104-0012 Rahul Kumar – Kesh Fitness Receipt".
+  useDocumentTitle(order ? `${order.receipt_no} ${order.customer_name} – ${gym.name} Receipt` : null);
 
   // Keep checking while payment is pending, so the receipt turns PAID by itself.
   useEffect(() => {

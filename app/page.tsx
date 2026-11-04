@@ -34,7 +34,7 @@ export default async function Home() {
     <>
       <Navbar />
       <main>
-        <Hero c={c.hero} address={c.gym.address} />
+        <Hero c={c.hero} address={c.gym.address} diet={c.diet} />
         <Marquee words={c.marquee} />
         <About c={c.about} />
         <Programs c={c.programs} />

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, FileSpreadsheet, Printer } from "lucide-react";
+import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { KEEP_MONTHS, formatIST, keepFromMonth, monthKey, monthLabel } from "@/lib/format";
 import { rupees } from "@/lib/site";
 import type { GymDetails } from "@/lib/content";
@@ -37,6 +38,7 @@ function breakdown(o: Order) {
 export default function MonthlyReport({ month, orders, error, gym }: Props) {
   const router = useRouter();
   const label = monthLabel(month);
+  useDocumentTitle(`${gym.name} Report – ${label}`);
   const paid = orders.filter((o) => o.status === "paid");
   const open = orders.filter((o) => o.status === "pending" || o.status === "verifying");
   const cancelled = orders.filter((o) => o.status === "cancelled");

@@ -40,6 +40,16 @@ export default function BillDialog({ member, plans, joiningFee: defaultJoiningFe
   const [history, setHistory] = useState<Order[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Payment note for the QR, unique per bill (the receipt number only exists after saving),
+  // e.g. "Fee 9876543210 041126-1732", so each payment is told apart in Paytm.
+  const [payRef] = useState(() => {
+    const p = Object.fromEntries(
+      new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+        .formatToParts(new Date())
+        .map((x) => [x.type, x.value])
+    );
+    return `Fee ${member.phone.replace(/\D/g, "").slice(-10)} ${p.day}${p.month}${p.year}-${p.hour}${p.minute}`;
+  });
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -316,7 +326,7 @@ export default function BillDialog({ member, plans, joiningFee: defaultJoiningFe
               <div className="grid gap-4 sm:grid-cols-[auto_1fr] sm:items-center">
                 {total > 0 && (
                   <div className="flex flex-col items-center gap-1">
-                    <UpiQr amount={total} note={`Fee ${member.phone}`} className="h-44 w-44" />
+                    <UpiQr amount={total} note={payRef} className="h-44 w-44" />
                     <p className="text-[11px] text-brand-muted">Scan to pay {rupees(total)}</p>
                   </div>
                 )}

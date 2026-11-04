@@ -1,9 +1,10 @@
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, MapPin, Salad } from "lucide-react";
 import Photo from "./Photo";
 import { joinHref } from "@/lib/site";
 import type { SiteContent } from "@/lib/content";
 
-export default function Hero({ c, address }: { c: SiteContent["hero"]; address: string }) {
+/** `diet` adds a button to the weight-gain section when it is switched on. */
+export default function Hero({ c, address, diet }: { c: SiteContent["hero"]; address: string; diet?: SiteContent["diet"] }) {
   return (
     <section id="top" className="relative flex min-h-[min(100svh,1000px)] items-center overflow-hidden">
       {/* Full-bleed photo on phones; right-hand panel on large screens */}
@@ -25,13 +26,18 @@ export default function Hero({ c, address }: { c: SiteContent["hero"]; address: 
 
         <p className="mt-6 max-w-xl animate-fade-up text-base text-fg/70 md:text-lg">{c.text}</p>
 
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <a href={joinHref} className="btn-primary">
             {c.primaryCta} <ArrowRight className="h-4 w-4" />
           </a>
           <a href="#plans" className="btn-ghost">
             {c.secondaryCta}
           </a>
+          {diet?.enabled && (
+            <a href="#diet" className="btn-ghost border-brand-red/60">
+              <Salad className="h-4 w-4 text-brand-red" /> {diet.title} {diet.highlight}
+            </a>
+          )}
         </div>
 
         <p className="mt-10 flex items-center gap-2 text-sm text-fg/60">

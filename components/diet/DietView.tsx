@@ -7,6 +7,7 @@ import PaymentPanel from "../shop/PaymentPanel";
 import DietPlanText from "./DietPlanText";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { KEYS, readJSON, writeJSON } from "@/lib/storage";
 import { formatIST } from "@/lib/format";
 import { rupees } from "@/lib/site";
@@ -43,6 +44,8 @@ export default function DietView({ token, gym, diet }: Props) {
   useEffect(() => {
     load();
   }, [load, attempt]);
+
+  useDocumentTitle(d ? `${d.receipt_no} ${d.name} – ${gym.name} Diet Plan` : null);
 
   // Keep checking until paid, and until the trainer has written a custom plan.
   const waiting = !!d && (d.status === "pending" || d.status === "verifying" || (d.status === "paid" && !d.plan?.trim()));
