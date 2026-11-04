@@ -22,10 +22,10 @@ export default function Visit({ gym }: { gym: GymDetails }) {
               <ul className="mt-6 divide-y divide-brand-line">
                 {gym.hours.map((h) => (
                   <li key={h.days} className="flex justify-between gap-4 py-4 text-sm">
-                    <span className="text-fg/60">{h.days}</span>
-                    <span className="text-right font-medium">
+                    <span className="min-w-0 text-fg/60">{h.days}</span>
+                    <span className="shrink-0 text-right font-medium">
                       {h.slots.map((s) => (
-                        <span key={s} className="block">{s}</span>
+                        <span key={s} className="block whitespace-nowrap">{s}</span>
                       ))}
                     </span>
                   </li>

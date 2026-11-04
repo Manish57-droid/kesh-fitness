@@ -18,9 +18,14 @@ export default function UserMenu() {
 
   if (!user || !isAdmin) {
     return (
-      <Link href="/admin/login" className="icon-btn w-auto gap-1.5 px-3 text-xs font-semibold uppercase tracking-wider sm:w-auto sm:gap-2 sm:px-4">
+      // Icon only on narrow phones so the navbar fits.
+      <Link
+        href="/admin/login"
+        aria-label="Login"
+        className="icon-btn gap-1.5 text-xs font-semibold uppercase tracking-wider min-[420px]:w-auto min-[420px]:px-3 sm:gap-2 sm:px-4"
+      >
         <LogIn className="h-4 w-4" />
-        <span>Login</span>
+        <span className="hidden min-[420px]:inline">Login</span>
       </Link>
     );
   }

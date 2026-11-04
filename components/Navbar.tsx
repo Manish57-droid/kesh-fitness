@@ -58,8 +58,11 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
           ))}
         </ul>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <ThemeToggle />
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* On narrow phones the theme switch moves into the menu so the bar fits. */}
+          <span className="hidden min-[400px]:contents">
+            <ThemeToggle />
+          </span>
           <NotificationBell />
           <UserMenu />
           {!user && (
@@ -92,6 +95,10 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
                 </a>
               </li>
             ))}
+            <li className="flex items-center justify-between border-t border-brand-line py-3 min-[400px]:hidden">
+              <span className="text-sm text-fg/70">Light / dark</span>
+              <ThemeToggle />
+            </li>
             <li className="pt-3">
               <a href={joinHref} className="btn-primary w-full">
                 Join Now

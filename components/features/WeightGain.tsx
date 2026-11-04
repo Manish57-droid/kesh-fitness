@@ -86,9 +86,9 @@ export default function WeightGain({ c }: { c: SiteContent["diet"] }) {
   return (
     <section id="diet" className="section relative overflow-hidden bg-brand-ink">
       <div className="container-x">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14">
           {/* Pitch */}
-          <div>
+          <div className="min-w-0">
             <p className="eyebrow">{c.eyebrow}</p>
             <h2 className="heading mt-5">
               {c.title} <span className="text-brand-red">{c.highlight}</span>
@@ -126,7 +126,7 @@ export default function WeightGain({ c }: { c: SiteContent["diet"] }) {
           </div>
 
           {/* Picker + form */}
-          <form onSubmit={submit} className="card space-y-6 p-4 sm:p-6">
+          <form onSubmit={submit} className="card min-w-0 space-y-6 p-4 sm:p-6">
             <div>
               <p className="label">Your body weight</p>
               <div className="flex items-center gap-2">
@@ -135,7 +135,7 @@ export default function WeightGain({ c }: { c: SiteContent["diet"] }) {
                 </button>
                 <div className="relative min-w-0 flex-1">
                   {/* Centre marker */}
-                  <div className="pointer-events-none absolute inset-y-0 left-1/2 z-10 w-0.5 -translate-x-1/2 bg-brand-red" />
+                  <div className="pointer-events-none absolute left-1/2 top-1 z-10 h-7 w-0.5 -translate-x-1/2 bg-brand-red" />
                   <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-brand-card to-transparent" />
                   <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-brand-card to-transparent" />
                   <div
@@ -163,7 +163,9 @@ export default function WeightGain({ c }: { c: SiteContent["diet"] }) {
                         style={{ width: TICK }}
                         className="flex shrink-0 snap-center flex-col items-center gap-1"
                       >
-                        <span className={`w-px bg-fg/40 ${w % 5 === 0 ? "h-6" : "h-3"}`} />
+                        <span className="flex h-6 items-start">
+                          <span className={`w-px bg-fg/40 ${w % 5 === 0 ? "h-6" : "h-3"}`} />
+                        </span>
                         <span className={`text-sm tabular-nums transition ${w === weight ? "font-display text-2xl text-fg" : "text-brand-muted"}`}>{w}</span>
                       </button>
                     ))}
@@ -204,7 +206,8 @@ export default function WeightGain({ c }: { c: SiteContent["diet"] }) {
                   onClick={() => setDiet(d)}
                   className={`border p-3 text-sm font-semibold transition ${diet === d ? "border-brand-red bg-brand-red/[0.08]" : "border-brand-line hover:border-fg/40"}`}
                 >
-                  {d === "veg" ? "Vegetarian" : "Non-veg (eggs, chicken, fish)"}
+                  {d === "veg" ? "Vegetarian" : "Non-veg"}
+                  <span className="block text-[11px] font-normal text-brand-muted">{d === "veg" ? "Milk, paneer, dal" : "Eggs, chicken, fish"}</span>
                 </button>
               ))}
             </div>

@@ -111,8 +111,8 @@ function ProductCard({ product: p }: { product: Product }) {
           <span className="font-display text-2xl leading-none sm:text-3xl">{rupees(p.price)}</span>
           {off > 0 && <span className="text-xs text-brand-muted line-through">{rupees(p.mrp!)}</span>}
         </p>
-        <Link href={`/shop/checkout?product=${p.id}`} className="btn-primary btn-sm mt-3 w-full">
-            <ShoppingCart className="h-3.5 w-3.5" /> Order Now
+        <Link href={`/shop/checkout?product=${p.id}`} className="btn-primary btn-sm mt-3 w-full whitespace-nowrap px-2 sm:px-4">
+            <ShoppingCart className="hidden h-3.5 w-3.5 min-[400px]:block" /> Order Now
           </Link>
       </div>
     </li>
