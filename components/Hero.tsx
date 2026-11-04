@@ -26,7 +26,8 @@ export default function Hero({ c, address, diet }: { c: SiteContent["hero"]; add
 
         <p className="mt-6 max-w-xl animate-fade-up text-base text-fg/70 md:text-lg">{c.text}</p>
 
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        {/* On large screens the photo covers the right 52%, so the buttons stay in the text column and wrap. */}
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:max-w-[min(36rem,calc(48vw_-_2rem))]">
           <a href={joinHref} className="btn-primary">
             {c.primaryCta} <ArrowRight className="h-4 w-4" />
           </a>
