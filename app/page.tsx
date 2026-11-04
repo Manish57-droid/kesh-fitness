@@ -6,6 +6,7 @@ import Programs from "@/components/Programs";
 import Coach from "@/components/Coach";
 import Plans from "@/components/Plans";
 import JoinForm from "@/components/features/JoinForm";
+import WeightGain from "@/components/features/WeightGain";
 import Shop from "@/components/features/Shop";
 import Gallery from "@/components/Gallery";
 import MessageGym from "@/components/features/MessageGym";
@@ -15,7 +16,7 @@ import Footer from "@/components/Footer";
 import MobileNav from "@/components/MobileNav";
 import HashScroll from "@/components/HashScroll";
 import type { Metadata } from "next";
-import { getContent } from "@/lib/content-server";
+import { getContent, getGallery, getProducts } from "@/lib/content-server";
 import { openGraph } from "@/lib/seo";
 
 // Re-built when the admin saves content (see /api/revalidate), and at least every 10 minutes.
@@ -28,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const c = await getContent();
+  const [c, products, photos] = await Promise.all([getContent(), getProducts(), getGallery()]);
   return (
     <>
       <Navbar />
@@ -38,10 +39,11 @@ export default async function Home() {
         <About c={c.about} />
         <Programs c={c.programs} />
         <Coach c={c.coach} gym={c.gym} />
-        <Gallery instagramHandle={c.gym.instagramHandle} />
+        <Gallery instagramHandle={c.gym.instagramHandle} photos={photos} />
         <Plans c={c.plans} email={c.gym.email} />
         <JoinForm plans={c.plans} gymName={c.gym.name} />
-        <Shop preview />
+        {c.diet.enabled && <WeightGain c={c.diet} />}
+        <Shop products={products} preview />
         <MessageGym gym={c.gym} />
         <Visit gym={c.gym} />
         <JoinCTA c={c.joinCta} />

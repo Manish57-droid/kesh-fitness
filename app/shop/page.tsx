@@ -4,7 +4,7 @@ import Shop from "@/components/features/Shop";
 import MyOrders from "@/components/shop/MyOrders";
 import Footer from "@/components/Footer";
 import MobileNav from "@/components/MobileNav";
-import { getContent } from "@/lib/content-server";
+import { getContent, getProducts } from "@/lib/content-server";
 
 export const metadata: Metadata = {
   title: "Shop – Kesh Fitness",
@@ -14,12 +14,12 @@ export const metadata: Metadata = {
 export const revalidate = 600;
 
 export default async function ShopPage() {
-  const c = await getContent();
+  const [c, products] = await Promise.all([getContent(), getProducts()]);
   return (
     <>
       <Navbar solid />
       <main>
-        <Shop />
+        <Shop products={products} />
         <MyOrders />
       </main>
       <Footer gym={c.gym} />

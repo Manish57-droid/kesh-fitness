@@ -54,6 +54,10 @@ body {
 
   .card { @apply border border-brand-line bg-brand-card p-5 sm:p-6; }
 
+  /* Scrolls but hides the scrollbar (e.g. the weight ruler). */
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
   .label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-brand-muted; }
   /* 16px text on phones stops iOS from zooming into inputs. */
   .input {

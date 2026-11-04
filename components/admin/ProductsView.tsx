@@ -6,6 +6,7 @@ import ProductForm, { storagePath } from "./ProductForm";
 import { createClient } from "@/lib/supabase/client";
 import { rupees } from "@/lib/site";
 import type { Product } from "@/lib/types";
+import { refreshWebsite } from "@/lib/refresh-website";
 
 type Props = {
   initial: Product[];
@@ -38,8 +39,9 @@ export default function ProductsView({ initial }: Props) {
     const { error } = await createClient().from("products").update(changes).eq("id", id);
     if (error) {
       if (before) setProducts((list) => list.map((x) => (x.id === id ? before : x)));
-      setError(error.message);
+      return setError(error.message);
     }
+    refreshWebsite();
   };
 
   const remove = async (p: Product) => {
@@ -51,6 +53,7 @@ export default function ProductsView({ initial }: Props) {
     const path = storagePath(p.image_url);
     if (path) await supabase.storage.from("products").remove([path]);
     setProducts((list) => list.filter((x) => x.id !== p.id));
+    refreshWebsite();
   };
 
   const onSaved = (saved: Product) => {

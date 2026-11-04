@@ -2,8 +2,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Instagram, X } from "lucide-react";
 import Photo from "./Photo";
-import { createClient } from "@/lib/supabase/client";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 type Slide = { src: string; caption: string | null };
 
@@ -23,27 +21,15 @@ const MIN_TILES_PER_COPY = 10;
 // After a swipe, the strip waits this long before drifting again.
 const RESUME_AFTER_MS = 2500;
 
-export default function Gallery({ instagramHandle }: { instagramHandle: string }) {
-  const [slides, setSlides] = useState<Slide[]>(fallback);
+/** `photos` come with the page (getGallery in lib/content-server.ts); none uploaded = sample photos. */
+export default function Gallery({ instagramHandle, photos }: { instagramHandle: string; photos: Slide[] }) {
+  const slides = photos.length ? photos : fallback;
   const [open, setOpen] = useState<Slide | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const resumeAt = useRef(0);
   const hovering = useRef(false);
   const openRef = useRef(false);
   openRef.current = open !== null;
-
-  useEffect(() => {
-    if (!isSupabaseConfigured) return;
-    createClient()
-      .from("gallery_photos")
-      .select("image_url, caption")
-      .eq("is_active", true)
-      .order("sort_order")
-      .order("id")
-      .then(({ data, error }) => {
-        if (!error && data?.length) setSlides(data.map((d) => ({ src: d.image_url, caption: d.caption })));
-      });
-  }, []);
 
   useEffect(() => {
     if (!open) return;

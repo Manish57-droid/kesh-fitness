@@ -4,6 +4,7 @@ import { ImagePlus, Loader2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { resizeImage } from "@/lib/image";
 import type { Product } from "@/lib/types";
+import { IMMUTABLE, refreshWebsite } from "@/lib/refresh-website";
 
 const BUCKET = "products";
 const NEW_CATEGORY = "__new__";
@@ -76,7 +77,7 @@ export default function ProductForm({ product, categories, onClose, onSaved }: P
         const blob = await resizeImage(file);
         const ext = blob.type === "image/webp" ? "webp" : file.name.split(".").pop() || "jpg";
         const path = `${crypto.randomUUID()}.${ext}`;
-        const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: blob.type });
+        const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, cacheControl: IMMUTABLE });
         if (upErr) throw upErr;
         image_url = supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
       } catch (err) {
@@ -107,6 +108,7 @@ export default function ProductForm({ product, categories, onClose, onSaved }: P
     const oldPath = storagePath(product?.image_url ?? null);
     if (oldPath && product?.image_url !== image_url) await supabase.storage.from(BUCKET).remove([oldPath]);
 
+    refreshWebsite();
     onSaved(data as Product);
   };
 

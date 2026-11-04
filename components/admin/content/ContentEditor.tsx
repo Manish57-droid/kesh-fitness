@@ -6,6 +6,7 @@ import { Area, ImageField, Lines, List, Num, Text, Toggle } from "./fields";
 import ProgramIcon from "../../ProgramIcon";
 import { createClient } from "@/lib/supabase/client";
 import { PROGRAM_ICONS, defaultContent, parsePin, type ProgramIcon as IconName, type SiteContent } from "@/lib/content";
+import { refreshWebsite } from "@/lib/refresh-website";
 
 const SECTIONS = [
   { id: "gym", label: "Gym details & timings" },
@@ -15,6 +16,7 @@ const SECTIONS = [
   { id: "programs", label: "Programs" },
   { id: "coach", label: "Coach" },
   { id: "plans", label: "Plans & prices" },
+  { id: "diet", label: "Weight gain diet" },
   { id: "joinCta", label: "Join banner" },
 ] as const;
 type SectionId = (typeof SECTIONS)[number]["id"];
@@ -70,7 +72,7 @@ export default function ContentEditor({ initial, tableMissing }: { initial: Site
       setBusy(false);
       return setError(error.message);
     }
-    await fetch("/api/revalidate", { method: "POST" }).catch(() => {});
+    await refreshWebsite();
     setSaved(clean);
     setDraft(clean);
     setBusy(false);
@@ -351,6 +353,22 @@ export default function ContentEditor({ initial, tableMissing }: { initial: Site
             </>
           )}
 
+          {section === "diet" && (
+            <>
+              <Toggle label="Show on website" checked={draft.diet.enabled} onChange={(v) => patch("diet", { enabled: v })} hint="When off, the section is hidden and no new plans can be bought." />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Text label="Small heading" value={draft.diet.eyebrow} onChange={(v) => patch("diet", { eyebrow: v })} maxLength={40} />
+                <Num label="Price per plan (₹)" value={draft.diet.price} onChange={(v) => patch("diet", { price: v })} hint="Also the price of a custom plan." />
+                <Text label="Title" value={draft.diet.title} onChange={(v) => patch("diet", { title: v })} maxLength={40} />
+                <Text label="Title, red part" value={draft.diet.highlight} onChange={(v) => patch("diet", { highlight: v })} maxLength={30} />
+              </div>
+              <Area label="Description" value={draft.diet.text} onChange={(v) => patch("diet", { text: v })} />
+              <Lines label="What's included" value={draft.diet.perks} onChange={(v) => patch("diet", { perks: v })} />
+              <Area label="Custom plan offer" value={draft.diet.customText} onChange={(v) => patch("diet", { customText: v })} hint="Shown with the offer to pay again for a custom plan and trainer contact." />
+              <p className="text-xs text-brand-muted">The plans themselves are edited in Admin → Diet Plans.</p>
+            </>
+          )}
+
           {section === "joinCta" && (
             <>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -417,5 +435,6 @@ function tidy(c: SiteContent): SiteContent {
       items: c.plans.items.map((p) => ({ ...p, perks: lines(p.perks) })),
       online: { ...c.plans.online, perks: lines(c.plans.online.perks) },
     },
+    diet: { ...c.diet, perks: lines(c.diet.perks) },
   };
 }

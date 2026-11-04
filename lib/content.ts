@@ -73,6 +73,17 @@ export type SiteContent = {
     /** Online coaching (not a gym membership); visitors email the trainer. */
     online: { enabled: boolean; title: string; price: number; duration: string; text: string; perks: string[] };
   };
+  /** Paid weight-gain diet plans (migration 014). The price is also read by the database. */
+  diet: {
+    enabled: boolean;
+    eyebrow: string;
+    title: string;
+    highlight: string;
+    text: string;
+    price: number;
+    perks: string[];
+    customText: string;
+  };
   joinCta: { line1: string; line2: string; text: string; button: string };
 };
 
@@ -187,6 +198,16 @@ export const defaultContent: SiteContent = {
       text: "Preparing for a bodybuilding or physique competition? Train online with Kesh from anywhere. Email for details and availability.",
       perks: ["Personalised training & diet plan", "Posing and peak-week guidance", "Regular check-ins with Kesh", "For competition athletes only"],
     },
+  },
+  diet: {
+    enabled: true,
+    eyebrow: "Diet Plan",
+    title: "Weight Gain for",
+    highlight: "Beginners",
+    text: "Too thin and can't gain weight? Pick your body weight and goal, and get a simple Indian diet plan made for you by Kesh. No gym membership needed.",
+    price: 499,
+    perks: ["Plan for your exact weight and goal", "Daily calories, protein and water targets", "Veg or non-veg, with easy home food", "Open it any time on your phone"],
+    customText: "Want a more personal plan? Pay again to get a custom plan written by the trainer, and talk to them directly.",
   },
   joinCta: {
     line1: "Your First Workout",

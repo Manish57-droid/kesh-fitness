@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronDown,
+  Apple,
   ClipboardList,
   ExternalLink,
   Images,
@@ -35,6 +36,7 @@ const mainLinks: NavLink[] = [
 /** Inside the "More" dropdown. */
 const moreLinks: NavLink[] = [
   { href: "/admin/messages", label: "Inbox", short: "Inbox", Icon: Inbox, badge: "messages" },
+  { href: "/admin/diet", label: "Diet Plans", short: "Diet", Icon: Apple },
   { href: "/admin/gallery", label: "Gallery", short: "Gallery", Icon: Images },
   { href: "/admin/announcements", label: "Announcements", short: "Announce", Icon: Megaphone },
   { href: "/admin/content", label: "Website", short: "Website", Icon: LayoutTemplate },

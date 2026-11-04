@@ -5,6 +5,7 @@ import Photo from "../Photo";
 import { createClient } from "@/lib/supabase/client";
 import { resizeImage } from "@/lib/image";
 import type { GalleryPhoto } from "@/lib/types";
+import { IMMUTABLE, refreshWebsite } from "@/lib/refresh-website";
 
 const BUCKET = "gallery";
 /** Storage path for photos uploaded here; built-in /images/… photos return null. */
@@ -45,7 +46,7 @@ export default function GalleryAdminView({ initial, tableMissing }: { initial: G
         const blob = await resizeImage(file, 1600, 0.85);
         const ext = blob.type === "image/webp" ? "webp" : file.name.split(".").pop() || "jpg";
         const path = `${crypto.randomUUID()}.${ext}`;
-        const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: blob.type });
+        const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, cacheControl: IMMUTABLE });
         if (upErr) throw upErr;
         const image_url = supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
         const { data, error: insErr } = await supabase
@@ -62,13 +63,15 @@ export default function GalleryAdminView({ initial, tableMissing }: { initial: G
     }
     setPhotos((p) => [...p, ...added].sort(byOrder));
     setUploading(null);
+    if (added.length) refreshWebsite();
   };
 
   const patch = async (id: number, changes: Partial<GalleryPhoto>) => {
     setError("");
     setPhotos((list) => list.map((p) => (p.id === id ? { ...p, ...changes } : p)).sort(byOrder));
     const { error } = await createClient().from("gallery_photos").update(changes).eq("id", id);
-    if (error) setError(error.message);
+    if (error) return setError(error.message);
+    refreshWebsite();
   };
 
   // Swap display order with the neighbour.
@@ -86,7 +89,8 @@ export default function GalleryAdminView({ initial, tableMissing }: { initial: G
       supabase.from("gallery_photos").update({ sort_order: a.sort_order }).eq("id", b.id),
     ]);
     const failed = results.find((r) => r.error);
-    if (failed?.error) setError(failed.error.message);
+    if (failed?.error) return setError(failed.error.message);
+    refreshWebsite();
   };
 
   const remove = async (photo: GalleryPhoto) => {
@@ -98,6 +102,7 @@ export default function GalleryAdminView({ initial, tableMissing }: { initial: G
     const path = storagePath(photo.image_url);
     if (path) await supabase.storage.from(BUCKET).remove([path]);
     setPhotos((list) => list.filter((p) => p.id !== photo.id));
+    refreshWebsite();
   };
 
   return (

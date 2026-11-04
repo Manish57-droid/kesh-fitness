@@ -4,6 +4,7 @@ import "./globals.css";
 import AuthProvider from "@/components/auth/AuthProvider";
 import { description, openGraph, title } from "@/lib/seo";
 import { siteUrl } from "@/lib/site-url";
+import { supabaseUrl } from "@/lib/supabase/config";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -32,6 +33,10 @@ export default function RootLayout({
     <html lang="en" className={`dark ${inter.variable} ${bebas.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Uploaded photos and live data come from Supabase; connect early so they load sooner. */}
+        {/* Two links: images and data requests use separate connections. */}
+        {supabaseUrl && <link rel="preconnect" href={supabaseUrl} />}
+        {supabaseUrl && <link rel="preconnect" href={supabaseUrl} crossOrigin="anonymous" />}
       </head>
       <body>
         <AuthProvider>{children}</AuthProvider>

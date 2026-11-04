@@ -21,7 +21,7 @@ import { KEEP_MONTHS, formatDay, formatIST, keepFromMonth, monthKey, monthLabel,
 import { rupees } from "@/lib/site";
 import type { Order, OrderStatus } from "@/lib/types";
 
-type Filter = "all" | "verify" | "cash" | "upi_unpaid" | "paid" | "fees" | "shop" | "cancelled";
+type Filter = "all" | "verify" | "cash" | "upi_unpaid" | "paid" | "fees" | "shop" | "diet" | "cancelled";
 type View = { kind: "month"; key: string } | { kind: "attention" } | { kind: "all" };
 
 const FILTERS: { id: Filter; label: string; test: (o: Order) => boolean }[] = [
@@ -32,6 +32,7 @@ const FILTERS: { id: Filter; label: string; test: (o: Order) => boolean }[] = [
   { id: "paid", label: "Paid", test: (o) => o.status === "paid" },
   { id: "fees", label: "Fees", test: (o) => o.kind === "bill" || o.kind === "membership" },
   { id: "shop", label: "Shop", test: (o) => !o.kind || o.kind === "product" },
+  { id: "diet", label: "Diet plans", test: (o) => o.kind === "diet" },
   { id: "cancelled", label: "Cancelled", test: (o) => o.status === "cancelled" },
 ];
 
@@ -165,7 +166,7 @@ It will be cancelled and removed from reports and totals. This can't be undone.`
   const exportCsv = () => {
     const header = ["Receipt", "Date", "Type", "Customer", "Phone", "Product", "Qty", "Unit price", "Subtotal", "Service", "Total", "Method", "Status", "UTR", "Paid at"];
     const rows = shown.map((o) => [
-      o.receipt_no, formatIST(o.created_at), o.kind === "bill" ? "Monthly fee" : o.kind === "membership" ? "New member" : "Shop", o.customer_name, o.customer_phone, o.product_name, o.quantity,
+      o.receipt_no, formatIST(o.created_at), o.kind === "bill" ? "Monthly fee" : o.kind === "membership" ? "New member" : o.kind === "diet" ? "Diet plan" : "Shop", o.customer_name, o.customer_phone, o.product_name, o.quantity,
       o.unit_price, o.subtotal, o.service_charge, o.total, o.payment_method, o.status, o.utr ?? "", o.paid_at ? formatIST(o.paid_at) : "",
     ]);
     const csv = [header, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
@@ -410,7 +411,7 @@ function OrderCard({
           <p className="flex items-center gap-2 font-semibold">
             {o.kind && o.kind !== "product" && (
               <span className="shrink-0 bg-brand-red/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-red">
-                {o.kind === "membership" ? "New member" : "Monthly fee"}
+                {o.kind === "membership" ? "New member" : o.kind === "diet" ? "Diet plan" : "Monthly fee"}
               </span>
             )}
             <span className="truncate">{o.items?.length ? o.product_name : `${o.product_name} × ${o.quantity}`}</span>
@@ -475,7 +476,8 @@ function MonthTable({
   if (months.length === 0) {
     return <p className="mt-6 border border-dashed border-brand-line px-4 py-12 text-center text-sm text-brand-muted">No transactions yet.</p>;
   }
-  const isFee = (o: Order) => o.kind === "bill" || o.kind === "membership";
+  // Trainer services (monthly fees, joining, diet plans) vs shop sales.
+  const isFee = (o: Order) => o.kind === "bill" || o.kind === "membership" || o.kind === "diet";
   const rows = months.map((key) => {
     const list = byMonth.get(key) ?? [];
     const paid = list.filter((o) => o.status === "paid");
@@ -510,7 +512,7 @@ function MonthTable({
                   {r.open > 0 && <span className="bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-black">{r.open} open</span>}
                 </span>
                 <span className="block text-xs text-brand-muted">
-                  {r.receipts} receipt{r.receipts === 1 ? "" : "s"} · Fees {rupees(r.fees)} · Shop {rupees(r.shop)}
+                  {r.receipts} receipt{r.receipts === 1 ? "" : "s"} · Fees & diet {rupees(r.fees)} · Shop {rupees(r.shop)}
                 </span>
               </span>
               <span className="font-display text-2xl leading-none">{rupees(r.collected)}</span>
@@ -530,7 +532,7 @@ function MonthTable({
           <tr>
             <th className="px-4 py-3 font-semibold">Month</th>
             <th className="px-4 py-3 text-right font-semibold">Receipts</th>
-            <th className="px-4 py-3 text-right font-semibold">Fees</th>
+            <th className="px-4 py-3 text-right font-semibold">Fees &amp; diet</th>
             <th className="px-4 py-3 text-right font-semibold">Shop</th>
             <th className="px-4 py-3 text-right font-semibold">Collected</th>
           </tr>

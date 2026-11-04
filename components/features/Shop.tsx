@@ -1,11 +1,9 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ShoppingBag, ShoppingCart } from "lucide-react";
 import Photo from "../Photo";
 import PriceNotice from "../shop/PriceNotice";
-import { createClient } from "@/lib/supabase/client";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { rupees } from "@/lib/site";
 import type { Product } from "@/lib/types";
 
@@ -14,28 +12,17 @@ const PREVIEW_COUNT = 4;
 /**
  * Product grid. `preview` = short version for the home page (first few products and a
  * "View all" link); otherwise the full shop with category filters.
+ * Products come with the page (getProducts in lib/content-server.ts), so there's no loading step.
  */
-export default function Shop({ preview = false }: { preview?: boolean }) {
-  const [products, setProducts] = useState<Product[] | null>(null);
+export default function Shop({ products, preview = false }: { products: Product[]; preview?: boolean }) {
   const [category, setCategory] = useState("All");
 
-  useEffect(() => {
-    if (!isSupabaseConfigured) return setProducts([]);
-    createClient()
-      .from("products")
-      .select("*")
-      .eq("is_active", true)
-      .order("sort_order")
-      .order("created_at", { ascending: false })
-      .then(({ data }) => setProducts((data as Product[]) ?? []));
-  }, []);
-
   const categories = useMemo(() => {
-    const set = new Set((products ?? []).map((p) => p.category).filter(Boolean) as string[]);
+    const set = new Set(products.map((p) => p.category).filter(Boolean) as string[]);
     return ["All", ...Array.from(set).sort()];
   }, [products]);
 
-  const filtered = (products ?? []).filter((p) => category === "All" || p.category === category);
+  const filtered = products.filter((p) => category === "All" || p.category === category);
   const shown = preview ? filtered.slice(0, PREVIEW_COUNT) : filtered;
   const Heading = preview ? "h2" : "h1";
 
@@ -74,13 +61,7 @@ export default function Shop({ preview = false }: { preview?: boolean }) {
           </div>
         )}
 
-        {products === null ? (
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {Array.from({ length: 4 }, (_, i) => (
-              <div key={i} className="aspect-[3/5] animate-pulse bg-brand-card" />
-            ))}
-          </div>
-        ) : shown.length === 0 ? (
+        {shown.length === 0 ? (
           <div className="mt-8 flex flex-col items-center border border-dashed border-brand-line px-4 py-14 text-center">
             <ShoppingBag className="h-10 w-10 text-brand-red/60" strokeWidth={1.5} />
             <p className="mt-4 font-display text-2xl tracking-wide">Products coming soon</p>
@@ -94,7 +75,7 @@ export default function Shop({ preview = false }: { preview?: boolean }) {
           </ul>
         )}
 
-        {preview && (products?.length ?? 0) > 0 && (
+        {preview && products.length > 0 && (
           <div className="mt-8 text-center">
             <Link href="/shop" className="btn-ghost">
               View all products <ArrowRight className="h-4 w-4" />

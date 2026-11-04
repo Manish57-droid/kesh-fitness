@@ -134,7 +134,7 @@ export type Order = {
   period_end?: string | null;
 };
 
-export type OrderKind = "product" | "bill" | "membership";
+export type OrderKind = "product" | "bill" | "membership" | "diet";
 export type OrderItem = { name: string; qty: number; unit_price: number; amount: number; product_id?: number };
 
 /** A customer's own order, as returned by get_order(token). */
@@ -148,4 +148,47 @@ export type GalleryPhoto = {
   sort_order: number;
   is_active: boolean;
   created_at: string;
+};
+
+/** A weight-gain diet plan purchase (migration 014). Payment status lives on the linked order. */
+export type DietRequest = {
+  id: number;
+  order_id: number;
+  parent_id: number | null;
+  kind: "starter" | "custom";
+  name: string;
+  phone: string;
+  age: number | null;
+  gender: "male" | "female" | "other" | null;
+  height_cm: number | null;
+  weight_kg: number;
+  goal_kg: number;
+  diet: "veg" | "nonveg";
+  notes: string | null;
+  plan: string;
+  plan_updated_at: string | null;
+  created_at: string;
+  order?: Order | null;
+};
+
+/** Plan template for one weight range (migration 014). */
+export type DietTemplate = { id: string; label: string; min_kg: number; max_kg: number; veg: string; nonveg: string; updated_at: string };
+
+/** A visitor's own plan page, as returned by get_diet(token). `plan` is null until paid. */
+export type PublicDiet = {
+  receipt_no: string;
+  status: OrderStatus;
+  total: number;
+  utr: string | null;
+  paid_at: string | null;
+  created_at: string;
+  kind: DietRequest["kind"];
+  name: string;
+  weight_kg: number;
+  goal_kg: number;
+  diet: DietRequest["diet"];
+  notes: string | null;
+  plan: string | null;
+  plan_updated_at: string | null;
+  followups: { token: string; receipt_no: string; status: OrderStatus; created_at: string }[];
 };

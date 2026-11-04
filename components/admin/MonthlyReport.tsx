@@ -9,13 +9,17 @@ import type { Order } from "@/lib/types";
 
 type Props = { month: string; orders: Order[]; error: string; gym: GymDetails };
 
-const TYPE_LABEL = { bill: "Monthly fee", membership: "New member", product: "Shop" } as const;
+const TYPE_LABEL = { bill: "Monthly fee", membership: "New member", product: "Shop", diet: "Diet plan" } as const;
 const typeOf = (o: Order) => TYPE_LABEL[o.kind ?? "product"] ?? "Shop";
 const STATUS_LABEL = { paid: "Paid", verifying: "UPI to verify", pending: "Unpaid", cancelled: "Cancelled" } as const;
 
-/** Splits a paid order's total into joining fees, monthly fees and shop sales (shop includes the service charge). */
+/** Splits a paid order's total into joining fees, monthly fees, diet plans and shop sales (shop includes the service charge). */
 function breakdown(o: Order) {
-  const out = { joining: 0, monthly: 0, shop: 0 };
+  const out = { joining: 0, monthly: 0, shop: 0, diet: 0 };
+  if (o.kind === "diet") {
+    out.diet = o.total;
+    return out;
+  }
   if (!o.items?.length) {
     out.shop = o.total;
     return out;
@@ -45,11 +49,12 @@ export default function MonthlyReport({ month, orders, error, gym }: Props) {
         joining: t.joining + b.joining,
         monthly: t.monthly + b.monthly,
         shop: t.shop + b.shop,
+        diet: t.diet + b.diet,
         cash: t.cash + (o.payment_method === "cash" ? o.total : 0),
         upi: t.upi + (o.payment_method === "upi" ? o.total : 0),
       };
     },
-    { all: 0, joining: 0, monthly: 0, shop: 0, cash: 0, upi: 0 }
+    { all: 0, joining: 0, monthly: 0, shop: 0, diet: 0, cash: 0, upi: 0 }
   );
   const openTotal = open.reduce((n, o) => n + o.total, 0);
 
@@ -58,6 +63,7 @@ export default function MonthlyReport({ month, orders, error, gym }: Props) {
     ["Monthly fees", rupees(totals.monthly)],
     ["Joining fees", rupees(totals.joining)],
     ["Shop sales", rupees(totals.shop)],
+    ["Diet plans", rupees(totals.diet)],
     ["Cash", rupees(totals.cash)],
     ["UPI", rupees(totals.upi)],
     ["Paid receipts", String(paid.length)],
@@ -74,6 +80,7 @@ export default function MonthlyReport({ month, orders, error, gym }: Props) {
       ["Monthly fees", totals.monthly],
       ["Joining fees", totals.joining],
       ["Shop sales", totals.shop],
+      ["Diet plans", totals.diet],
       ["Cash", totals.cash],
       ["UPI", totals.upi],
       ["Paid receipts", paid.length],
@@ -81,13 +88,13 @@ export default function MonthlyReport({ month, orders, error, gym }: Props) {
       ["Unpaid amount", openTotal],
       ["Cancelled receipts", cancelled.length],
       [],
-      ["Date", "Receipt", "Type", "Name", "Phone", "Details", "Method", "Status", "UTR", "Monthly fee", "Joining fee", "Shop", "Total"],
+      ["Date", "Receipt", "Type", "Name", "Phone", "Details", "Method", "Status", "UTR", "Monthly fee", "Joining fee", "Shop", "Diet plan", "Total"],
       ...orders.map((o) => {
         const b = breakdown(o);
         return [
           formatIST(o.created_at), o.receipt_no, typeOf(o), o.customer_name, o.customer_phone,
           o.items?.length ? o.items.map((i) => `${i.name} × ${i.qty}`).join("; ") : `${o.product_name} × ${o.quantity}`,
-          o.payment_method === "upi" ? "UPI" : "Cash", STATUS_LABEL[o.status], o.utr ?? "", b.monthly, b.joining, b.shop, o.total,
+          o.payment_method === "upi" ? "UPI" : "Cash", STATUS_LABEL[o.status], o.utr ?? "", b.monthly, b.joining, b.shop, b.diet, o.total,
         ];
       }),
     ];

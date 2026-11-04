@@ -13,6 +13,7 @@ const links = [
   { label: "Plans", href: "/#plans" },
   { label: "Join", href: "/#join" },
   { label: "Renew", href: "/renew" },
+  { label: "Diet", href: "/#diet" },
   { label: "Shop", href: "/shop" },
   { label: "Contact", href: "/#contact" },
   { label: "Visit", href: "/#visit" },
@@ -44,12 +45,12 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
           KESH <span className="text-brand-red">FITNESS</span>
         </Link>
 
-        <ul className="hidden items-center gap-5 lg:flex xl:gap-7">
+        <ul className="hidden items-center gap-4 lg:flex xl:gap-6">
           {links.map((l) => (
             <li key={l.href}>
               <a
                 href={l.href}
-                className="text-sm font-medium uppercase tracking-wider text-fg/70 transition hover:text-fg"
+                className="text-xs font-medium uppercase tracking-wider text-fg/70 transition hover:text-fg xl:text-sm"
               >
                 {l.label}
               </a>

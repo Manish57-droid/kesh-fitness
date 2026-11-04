@@ -10,6 +10,7 @@ import { daysBetween, formatDay, pendingMonths, todayISO } from "@/lib/format";
 import { rupees } from "@/lib/site";
 import type { PlanContent } from "@/lib/content";
 import type { JoinRequest, Member } from "@/lib/types";
+import { refreshWebsite } from "@/lib/refresh-website";
 
 type Filter = "active" | "due" | "online" | "inactive" | "all";
 
@@ -117,7 +118,7 @@ export default function MembersView({ initial, fromRequest, tableMissing, plans,
       );
     }
     // Refresh the cached website so the join form changes right away.
-    await fetch("/api/revalidate", { method: "POST" }).catch(() => {});
+    await refreshWebsite();
     setSignupOpen(next);
     setSignupBusy(false);
   };

@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ImagePlus, Loader2, Plus, RotateCcw, Trash2 } from 
 import Photo from "../../Photo";
 import { createClient } from "@/lib/supabase/client";
 import { resizeImage } from "@/lib/image";
+import { IMMUTABLE } from "@/lib/refresh-website";
 
 // Small form building blocks for the website content editor.
 
@@ -198,7 +199,7 @@ export function ImageField({
       const blob = await resizeImage(file, 1800, 0.85);
       const ext = blob.type === "image/webp" ? "webp" : file.name.split(".").pop() || "jpg";
       const path = `${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase.storage.from("site").upload(path, blob, { contentType: blob.type });
+      const { error } = await supabase.storage.from("site").upload(path, blob, { contentType: blob.type, cacheControl: IMMUTABLE });
       if (error) throw error;
       onChange(supabase.storage.from("site").getPublicUrl(path).data.publicUrl);
     } catch (err) {
