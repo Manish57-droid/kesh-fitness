@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Inter } from "next/font/google";
 import "./globals.css";
 import AuthProvider from "@/components/auth/AuthProvider";
+import Pwa from "@/components/pwa/Pwa";
 import { description, openGraph, title } from "@/lib/seo";
 import { siteUrl } from "@/lib/site-url";
 import { supabaseUrl } from "@/lib/supabase/config";
@@ -13,9 +14,14 @@ export const metadata: Metadata = {
   // Link preview on WhatsApp, Instagram, Facebook etc. The home page swaps in the current top-banner photo.
   openGraph,
   twitter: { card: "summary_large_image" },
+  // Installed app (Add to Home Screen). The manifest is app/manifest.ts.
+  applicationName: "Kesh Fitness",
+  appleWebApp: { capable: true, title: "Kesh Fitness", statusBarStyle: "black" },
+  formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: "#0A0A0B" };
+// viewportFit "cover" lets the installed app use the whole screen; safe-area padding keeps content clear of the notch.
+export const viewport: Viewport = { themeColor: "#0A0A0B", viewportFit: "cover" };
 
 // Served from this site (no extra trip to Google) and preloaded, so text shows sooner.
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -40,6 +46,7 @@ export default function RootLayout({
       </head>
       <body>
         <AuthProvider>{children}</AuthProvider>
+        <Pwa />
       </body>
     </html>
   );

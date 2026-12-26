@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Database, ExternalLink, Globe, Loader2, ReceiptIndianRupee, MapPin, MessageCircle, Pencil, Phone, Plus, Search, Trash2, UserX, UserCheck } from "lucide-react";
+import { CalendarOff, CheckCircle2, Database, ExternalLink, Globe, Loader2, ReceiptIndianRupee, MapPin, MessageCircle, Pencil, Phone, Plus, Search, Trash2, UserX, UserCheck } from "lucide-react";
 import BillDialog from "./BillDialog";
+import SkipDialog from "./SkipDialog";
 import MemberForm from "./MemberForm";
 import { whatsappLink } from "./MessagesView";
 import { createClient } from "@/lib/supabase/client";
@@ -32,6 +33,8 @@ export default function MembersView({ initial, fromRequest, tableMissing, plans,
   const [editing, setEditing] = useState<Member | "new" | null>(fromRequest ? "new" : null);
   const [error, setError] = useState("");
   const [billing, setBilling] = useState<Member | null>(null);
+  const [skipping, setSkipping] = useState<Member | null>(null);
+  const [notice, setNotice] = useState("");
   const [signupOpen, setSignupOpen] = useState(existingSignup);
   const [signupBusy, setSignupBusy] = useState(false);
   const [lastBill, setLastBill] = useState<{ name: string; token: string; receiptNo: string; due: string | null } | null>(null);
@@ -231,6 +234,14 @@ export default function MembersView({ initial, fromRequest, tableMissing, plans,
         </div>
       )}
 
+      {notice && (
+        <div className="mt-3 flex flex-wrap items-center gap-3 border-l-4 border-emerald-600 bg-emerald-600/10 p-3 text-sm">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
+          <span className="flex-1">{notice}</span>
+          <button onClick={() => setNotice("")} className="text-xs text-brand-muted hover:text-fg">Dismiss</button>
+        </div>
+      )}
+
       {shown.length === 0 ? (
         <p className="mt-6 border border-dashed border-brand-line px-4 py-12 text-center text-sm text-brand-muted">
           {members.length === 0 ? "No members yet. Add your first one." : "No members match."}
@@ -294,6 +305,9 @@ export default function MembersView({ initial, fromRequest, tableMissing, plans,
                   <button onClick={() => setBilling(m)} className="btn-primary btn-sm" title="Record a monthly fee payment (and products)">
                     <ReceiptIndianRupee className="h-3.5 w-3.5" /> Renew / Bill
                   </button>
+                  <button onClick={() => setSkipping(m)} className="btn-ghost btn-sm" title="Member on a break: skip monthly fees without a bill">
+                    <CalendarOff className="h-3.5 w-3.5" /> Skip months
+                  </button>
                   <button onClick={() => patch(m, { is_active: !m.is_active })} className="btn-ghost btn-sm">
                     {m.is_active ? <UserX className="h-3.5 w-3.5" /> : <UserCheck className="h-3.5 w-3.5" />}
                     {m.is_active ? "Mark inactive" : "Mark active"}
@@ -315,7 +329,22 @@ export default function MembersView({ initial, fromRequest, tableMissing, plans,
           onSaved={(saved, receipt) => {
             replace(saved);
             setBilling(null);
+            setNotice("");
             setLastBill({ name: saved.name, due: saved.paid_until, ...receipt });
+          }}
+        />
+      )}
+
+      {skipping && (
+        <SkipDialog
+          member={skipping}
+          today={today ?? todayISO()}
+          onClose={() => setSkipping(null)}
+          onSaved={(saved, message) => {
+            replace(saved);
+            setSkipping(null);
+            setLastBill(null);
+            setNotice(message);
           }}
         />
       )}

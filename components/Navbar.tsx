@@ -6,6 +6,7 @@ import { joinHref } from "@/lib/site";
 import ThemeToggle from "./ThemeToggle";
 import UserMenu from "./auth/UserMenu";
 import NotificationBell from "./NotificationBell";
+import InstallMenuItem from "./pwa/InstallMenuItem";
 import { useAuth } from "./auth/AuthProvider";
 
 const links = [
@@ -99,6 +100,7 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
               <span className="text-sm text-fg/70">Light / dark</span>
               <ThemeToggle />
             </li>
+            <InstallMenuItem />
             <li className="pt-3">
               <a href={joinHref} className="btn-primary w-full">
                 Join Now

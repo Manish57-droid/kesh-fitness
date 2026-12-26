@@ -18,13 +18,13 @@ export default function NotificationsView({ initial }: Props) {
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState("");
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError("");
-    setSent(false);
+    setSent("");
     const { data, error } = await createClient()
       .from("notifications")
       .insert({ title: title.trim(), body: body.trim() || null })
@@ -35,7 +35,22 @@ export default function NotificationsView({ initial }: Props) {
     setNotifications([data as Notification, ...notifications]);
     setTitle("");
     setBody("");
-    setSent(true);
+    setSent("Announcement sent.");
+
+    // Also send it as a phone notification to everyone who turned alerts on.
+    try {
+      const res = await fetch("/api/push/announce", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: (data as Notification).id }),
+      });
+      const out = (await res.json()) as { sent?: number; error?: string };
+      if (!res.ok) setSent(`Announcement sent on the website. Phone alerts not sent: ${out.error ?? res.statusText}`);
+      else if (out.sent) setSent(`Announcement sent, and delivered to ${out.sent} phone${out.sent === 1 ? "" : "s"}.`);
+      else setSent("Announcement sent. No phones have turned on alerts yet.");
+    } catch {
+      setSent("Announcement sent on the website. Phone alerts could not be sent (no connection).");
+    }
   };
 
   const remove = async (id: number) => {
@@ -53,8 +68,8 @@ export default function NotificationsView({ initial }: Props) {
           <h2 className="font-display text-3xl tracking-wide">Send Announcement</h2>
         </div>
         <p className="mt-2 text-sm text-fg/60">
-          Everyone on the website gets a pop-up right away, and all visitors
-          see it in the notification bell.
+          Everyone on the website gets a pop-up right away, all visitors see it in
+          the notification bell, and phones that turned on alerts get a notification.
         </p>
 
         <div className="mt-6 space-y-4">
@@ -83,7 +98,7 @@ export default function NotificationsView({ initial }: Props) {
             />
           </div>
           {error && <p className="text-sm text-brand-red">{error}</p>}
-          {sent && <p className="text-sm text-emerald-500">Announcement sent.</p>}
+          {sent && <p className="text-sm text-emerald-500">{sent}</p>}
           <button type="submit" disabled={busy || !title.trim()} className="btn-primary w-full">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Megaphone className="h-4 w-4" />}
             Send Announcement

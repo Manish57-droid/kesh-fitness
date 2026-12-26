@@ -13,6 +13,7 @@ import { formatIST } from "@/lib/format";
 import { rupees } from "@/lib/site";
 import type { GymDetails, SiteContent } from "@/lib/content";
 import type { PublicDiet } from "@/lib/types";
+import { readOffline, saveOffline } from "@/lib/offline";
 
 const POLL_MS = 15_000;
 const RETRY_MS = 5_000;
@@ -34,11 +35,16 @@ export default function DietView({ token, gym, diet }: Props) {
     const { data, error } = await createClient().rpc("get_diet", { p_token: token }).maybeSingle<PublicDiet>();
     // Keep what's on screen if a check fails (patchy mobile data). 22P02 = malformed link.
     if (error && error.code !== "22P02") {
-      if (!loaded.current) setTimeout(() => setAttempt((n) => n + 1), RETRY_MS);
+      if (!loaded.current) {
+        // Offline: show the copy saved last time while we keep retrying.
+        setD((prev) => prev ?? readOffline<PublicDiet>("diet", token) ?? undefined);
+        setTimeout(() => setAttempt((n) => n + 1), RETRY_MS);
+      }
       return;
     }
     loaded.current = true;
     setD(data ?? null);
+    if (data) saveOffline("diet", token, data);
   }, [token]);
 
   useEffect(() => {

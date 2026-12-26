@@ -22,4 +22,6 @@ export const KEYS = {
   customer: "kesh-customer", // { name, phone } remembered for the next checkout
   joins: "kesh-joins", // [{ token, receiptNo }] of join requests sent from this device
   diets: "kesh-diets", // [{ token, receiptNo }] of diet plans bought on this device
+  installDismissed: "kesh-install-dismissed", // time the "Install app" banner was closed
+  offline: "kesh-offline:", // prefix: last-loaded receipt / diet / join data, shown when offline
 };

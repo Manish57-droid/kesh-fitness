@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { timeAgo } from "@/lib/format";
 import { useClickOutside } from "@/lib/useClickOutside";
 import type { Notification } from "@/lib/types";
+import PushToggle from "./pwa/PushToggle";
 
 export default function NotificationBell() {
   const [items, setItems] = useState<Notification[]>([]);
@@ -98,6 +99,7 @@ export default function NotificationBell() {
                 </li>
               ))}
             </ul>
+            <PushToggle />
           </div>
         )}
       </div>

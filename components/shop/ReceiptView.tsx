@@ -10,6 +10,7 @@ import { formatDay, formatIST, rupeesInWords } from "@/lib/format";
 import { payment, rupees } from "@/lib/site";
 import type { GymDetails } from "@/lib/content";
 import type { PublicOrder } from "@/lib/types";
+import { readOffline, saveOffline } from "@/lib/offline";
 
 const POLL_MS = 15_000;
 const RETRY_MS = 5_000;
@@ -27,11 +28,16 @@ export default function ReceiptView({ token, gym }: { token: string; gym: GymDet
     // A failed check (e.g. patchy mobile data) keeps what's on screen instead of saying "not found".
     // Polling below retries once loaded; before that, retry shortly. 22P02 = malformed link.
     if (error && error.code !== "22P02") {
-      if (!loaded.current) setTimeout(() => setAttempt((n) => n + 1), RETRY_MS);
+      if (!loaded.current) {
+        // Offline: show the copy saved last time while we keep retrying.
+        setOrder((prev) => prev ?? readOffline<PublicOrder>("order", token) ?? undefined);
+        setTimeout(() => setAttempt((n) => n + 1), RETRY_MS);
+      }
       return;
     }
     loaded.current = true;
     setOrder(data ?? null);
+    if (data) saveOffline("order", token, data);
   }, [token]);
 
   useEffect(() => {

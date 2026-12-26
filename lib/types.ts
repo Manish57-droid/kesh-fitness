@@ -103,6 +103,19 @@ export type Member = {
   updated_at: string;
 };
 
+/** Months the admin let a member skip without paying (migration 016). Dates are "YYYY-MM-DD". */
+export type MemberSkip = {
+  id: number;
+  member_id: number;
+  /** Due date before the skip. */
+  from_date: string;
+  /** Due date after the skip. */
+  to_date: string;
+  months: number;
+  reason: string | null;
+  created_at: string;
+};
+
 export type OrderStatus = "pending" | "verifying" | "paid" | "cancelled";
 export type PaymentMethod = "upi" | "cash";
 
